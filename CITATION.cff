@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use or reference this formal proof, please cite it as below."
+title: "Formal Resolution of R. J. Mathar's Conjecture on OEIS A396574 and OEIS A144872"
+type: software
+authors:
+  - family-names: "Lin"
+    given-names: "Zongkai"
+    affiliation: "Shanghai Jiao Tong University School of Medicine"
+repository-code: "https://github.com/linzongkai78-blip/oeis-a396574-a144872-proof"
+url: "https://github.com/linzongkai78-blip/oeis-a396574-a144872-proof"
+license: MIT
+date-released: "2026-11-30"
+keywords:
+  - "Lean 4"
+  - "Mathlib"
+  - "OEIS A396574"
+  - "OEIS A144872"
+  - "OEIS A144871"
+  - "number theory"
+  - "binomial coefficients"
+  - "formal verification"

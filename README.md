@@ -1,5 +1,9 @@
 # Formal Resolution of R. J. Mathar's Conjecture on OEIS A396574 and OEIS A144872
 
+**Author:** Zongkai Lin (林宗恺)  
+**Affiliation:** Shanghai Jiao Tong University School of Medicine (上海交通大学医学院)  
+**Date:** November 30, 2026
+
 A machine-checked Lean 4 (`v4.33.1` + `Mathlib v4.33.1`) proof resolving **R. J. Mathar's conjecture** (July 21, 2026, [OEIS A396574](https://oeis.org/A396574)) and establishing the first explicit closed-form formula for [OEIS A144872](https://oeis.org/A144872) (Alois P. Heinz, 2008), the fundamental row periods of the Halbeisen–Hungerbühler shadow transform array [OEIS A144871](https://oeis.org/A144871).
 
 ---
@@ -82,4 +86,21 @@ Zero `sorryAx`, zero custom axioms, and zero `Lean.ofReduceBool` / `Lean.trustCo
 ```bash
 lake exe cache get
 lake build
+```
+
+---
+
+## 4. Citation & License
+
+This project is released under the [MIT License](LICENSE). If you use or reference this formal proof, please cite:
+
+```bibtex
+@misc{lin2026oeisA396574,
+  author       = {Lin, Zongkai},
+  title        = {Formal Resolution of R. J. Mathar's Conjecture on OEIS A396574 and OEIS A144872},
+  year         = {2026},
+  month        = nov,
+  howpublished = {\url{https://github.com/linzongkai78-blip/oeis-a396574-a144872-proof}},
+  note         = {Lean 4 formalization, Shanghai Jiao Tong University School of Medicine}
+}
 ```
