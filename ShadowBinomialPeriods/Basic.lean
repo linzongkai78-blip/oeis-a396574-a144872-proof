@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Zongkai Lin (Shanghai Jiao Tong University School of Medicine). All rights reserved.
+Released under the MIT license as described in the file LICENSE.
+Author: Zongkai Lin (林宗恺)
+-/
 import Mathlib.Data.Nat.Choose.Vandermonde
 import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
