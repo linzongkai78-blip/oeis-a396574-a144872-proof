@@ -2,7 +2,8 @@
 
 **Author:** Zongkai Lin (林宗恺)  
 **Affiliation:** Shanghai Jiao Tong University School of Medicine (上海交通大学医学院)  
-**Date:** November 30, 2026
+**Date:** December 2, 2026  
+**Paper:** [PDF (`paper/paper.pdf`)](paper/paper.pdf) | [LaTeX Source (`paper/main.tex`)](paper/main.tex)
 
 A machine-checked Lean 4 (`v4.33.1` + `Mathlib v4.33.1`) proof resolving **R. J. Mathar's conjecture** (July 21, 2026, [OEIS A396574](https://oeis.org/A396574)) and establishing the first explicit closed-form formula for [OEIS A144872](https://oeis.org/A144872) (Alois P. Heinz, 2008), the fundamental row periods of the Halbeisen–Hungerbühler shadow transform array [OEIS A144871](https://oeis.org/A144871).
 
@@ -66,6 +67,7 @@ We prove in Lean 4 without `sorry` or `native_decide`:
 
 ## 3. Repository Structure & Verification
 
+- `paper/paper.pdf` & `paper/main.tex`: Self-contained mathematical paper presenting the human-readable proofs, OEIS background, and Lean 4 correspondence table.
 - `ShadowBinomialPeriods/Basic.lean`: Definitions (`A144871`, `A144872`, `A396574`, `closedForm`), complete formal proofs, OEIS data sanity-check theorems (`A144871_table_check`, `oeis_initial_terms_check`), and `#print axioms` checks.
 - `ShadowBinomialPeriods.lean`: Top-level library entrypoint.
 - `lakefile.toml` & `lean-toolchain`: Reproducible Lake configuration pinned to `leanprover/lean4:v4.33.1` and `Mathlib v4.33.1`.
