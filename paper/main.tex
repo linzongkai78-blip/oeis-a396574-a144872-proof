@@ -1,0 +1,443 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{url}
+
+% Page geometry (1-inch margins on A4 paper, no external geometry.sty dependency)
+\setlength{\textwidth}{6.27in}
+\setlength{\textheight}{9.69in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+\setlength{\topmargin}{-0.5in}
+\setlength{\headheight}{12pt}
+\setlength{\headsep}{18pt}
+
+% Academic link colors & PDF hyperlinks (uses hyperref when full TeX Live is present,
+% with native pdfTeX clickable URI links as fallback on minimal MiKTeX installations)
+\definecolor{LinkBlue}{RGB}{0,51,153}
+\definecolor{CiteGreen}{RGB}{0,102,51}
+\definecolor{UrlBlue}{RGB}{0,68,136}
+
+\IfFileExists{kvsetkeys.sty}{%
+  \usepackage[colorlinks=true,linkcolor=LinkBlue,citecolor=CiteGreen,urlcolor=UrlBlue]{hyperref}%
+  \hypersetup{
+    pdftitle={Closed-Form Row Periods of the Binomial Shadow Transform Array and Resolution of Mathar's Conjecture on OEIS A396574 and A144872},
+    pdfauthor={Zongkai Lin}
+  }%
+}{%
+  \pdfinfo{
+    /Title (Closed-Form Row Periods of the Binomial Shadow Transform Array and Resolution of Mathar's Conjecture on OEIS A396574 and A144872)
+    /Author (Zongkai Lin - Shanghai Jiao Tong University School of Medicine)
+  }%
+  \providecommand{\texorpdfstring}[2]{##1}%
+  \newcommand{\href}[2]{%
+    \pdfstartlink attr{/Border[0 0 0]} user{/Subtype/Link/A<< /Type/Action /S/URI /URI(##1) >>}%
+    \textcolor{UrlBlue}{##2}\pdfendlink%
+  }%
+  \let\origurl\url
+  \renewcommand{\url}[1]{%
+    \pdfstartlink attr{/Border[0 0 0]} user{/Subtype/Link/A<< /Type/Action /S/URI /URI(##1) >>}%
+    \textcolor{UrlBlue}{\texttt{##1}}\pdfendlink%
+  }%
+}
+
+% Publication-grade table rules (booktabs-compatible without external dependency)
+\newcommand{\toprule}{\noalign{\hrule height 0.9pt\vspace{3pt}}}
+\newcommand{\midrule}{\noalign{\vspace{3pt}\hrule height 0.5pt\vspace{3pt}}}
+\newcommand{\bottomrule}{\noalign{\vspace{3pt}\hrule height 0.9pt}}
+
+% Theorem and proof environments
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+
+\newenvironment{remark}[1][]{%
+  \refstepcounter{theorem}\par\medskip\noindent
+  \textbf{Remark~\thetheorem\ifx\relax#1\relax\else\ (#1)\fi.}\ \ignorespaces
+}{\par\medskip}
+
+\newcommand{\qed}{\hfill$\square$}
+\newenvironment{proof}[1][Proof]{%
+  \par\smallskip\noindent\textit{#1.}\ \ignorespaces
+}{\qed\par\medskip}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Aarray}{A_{144871}}
+\newcommand{\Aper}{A_{144872}}
+\newcommand{\Athresh}{A_{396574}}
+\DeclareMathOperator{\ord}{ord}
+
+\title{\textbf{Closed-Form Row Periods of the Binomial Shadow Transform Array\\
+and Resolution of Mathar's Conjecture on OEIS A396574 and A144872}}
+
+\author{Zongkai Lin\\
+\small Shanghai Jiao Tong University School of Medicine, Shanghai, China\\
+\small \url{https://github.com/linzongkai78-blip/oeis-a396574-a144872-proof}}
+
+\date{December 2, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $\Aarray(n,k)$ denote the $n$-th term of the Halbeisen--Hungerb\"uhler shadow transform of the binomial sequence $j \mapsto \binom{j+k-1}{k}$, let $\Aper(n)$ denote the fundamental (least positive) period of the $n$-th row $k \mapsto \Aarray(n,k)$ ($k \ge 1$), and let $\Athresh(n)$ denote the least positive integer $k$ such that $n \mid \binom{k}{m}$ for all $1 \le m \le n-1$. In July 2026, R.~J.~Mathar conjectured on OEIS A396574 that $\Athresh(n)$ differs from $\Aper(n)$ only at $n = 2$. We resolve this conjecture completely and establish the first explicit closed-form formula for $\Aper(n)$: defining
+\[
+L(n) = n \prod_{p \mid n} p^{\lfloor \log_p(n-1) \rfloor} \qquad (n \ge 1),
+\]
+we prove that $\Athresh(n) = L(n)$ for all $n \ge 1$, whereas $\Aper(2) = 1$ and $\Aper(n) = L(n)$ for all $n \ne 2$. Consequently, $\Athresh(n) = \Aper(n)$ if and only if $n \ne 2$. The proof combines a logarithmic invariance across $[1,n-2]$ and $[1,n-1]$ for $n \ge 3$, a unified ultrametric $p$-adic valuation analysis for descending and ascending binomial coefficients, Vandermonde's convolution, and an extremal row-count characterization. All results have been machine-checked in Lean~4 (\texttt{v4.33.1} with \texttt{Mathlib}) using only the three standard foundational axioms, without \texttt{sorry} or \texttt{native\_decide}.
+
+\medskip
+\noindent\textbf{Keywords:} binomial coefficients; shadow transform; $p$-adic valuation; periodicity; OEIS A144871; OEIS A144872; OEIS A396574; Lean~4.
+
+\smallskip
+\noindent\textbf{2020 Mathematics Subject Classification:} Primary 11B65; Secondary 11A07, 05A10, 68V20.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Following Halbeisen and Hungerb\"uhler~\cite{HH1999}, the \emph{shadow transform} of an integer sequence $(a_j)_{j \ge 0}$ is the sequence $(s_n)_{n \ge 1}$ given by
+\[
+s_n = \#\bigl\{\, j \in \{0, 1, \dots, n-1\} : n \mid a_j \,\bigr\}.
+\]
+Applying the shadow transform to the family of binomial sequences $j \mapsto \binom{j+k-1}{k}$ indexed by $k \ge 1$ produces the two-dimensional array recorded in the On-Line Encyclopedia of Integer Sequences (OEIS) as \href{https://oeis.org/A144871}{A144871}~\cite{OEIS-A144871} (Alois P.~Heinz, 2009):
+\begin{equation}\label{eq:A144871}
+\Aarray(n,k) = \#\left\{\, j \in \{0, 1, \dots, n-1\} : n \;\Big|\; \binom{j+k-1}{k} \,\right\} \qquad (n, k \ge 1),
+\end{equation}
+where for $j = 0$ and $k \ge 1$ we follow the standard convention $\binom{k-1}{k} = 0$, which is divisible by every $n \ge 1$.
+
+For each fixed $n \ge 1$, the $n$-th row $k \mapsto \Aarray(n,k)$ ($k \ge 1$) is periodic. Its fundamental (least positive) period is recorded as \href{https://oeis.org/A144872}{A144872}~\cite{OEIS-A144872} (Alois P.~Heinz, 2008):
+\begin{equation}\label{eq:A144872}
+\Aper(n) = \min\bigl\{\, P \ge 1 : \forall k \ge 1,\; \Aarray(n, k+P) = \Aarray(n,k) \,\bigr\}.
+\end{equation}
+Independently, Yifan Xie introduced in 2026 the simultaneous binomial divisibility threshold \href{https://oeis.org/A396574}{A396574}~\cite{OEIS-A396574}:
+\begin{equation}\label{eq:A396574}
+\Athresh(n) = \min\left\{\, k \ge 1 : \forall m \in \{1, \dots, n-1\},\; n \;\Big|\; \binom{k}{m} \,\right\}.
+\end{equation}
+Inspecting the initial terms of $\Athresh(n)$ and $\Aper(n)$ (cf.\ Table~\ref{tab:initial-terms}), R.~J.~Mathar posted the following conjecture on \href{https://oeis.org/A396574}{OEIS A396574} on July 21, 2026:
+\begin{quote}
+\emph{``Seems to differ from A144872 only at $a(2)$.''}
+\end{quote}
+
+The purpose of this note is to prove Mathar's conjecture in full generality and to derive the first explicit closed-form expression for $\Aper(n)$. For every integer $n \ge 1$ and $M \ge 0$, define the arithmetic function
+\begin{equation}\label{eq:L-aux}
+L(n, M) = n \prod_{p \mid n} p^{\lfloor \log_p M \rfloor}, \qquad L(n) = L(n, n-1) = n \prod_{p \mid n} p^{\lfloor \log_p (n-1) \rfloor},
+\end{equation}
+where the product ranges over all distinct prime divisors $p$ of $n$, with the standard conventions that the empty product equals $1$ (for $n = 1$) and $\lfloor \log_p 0 \rfloor = 0$ (for $M = 0$). Writing the prime factorization of $n \ge 1$ as $n = \prod_{p \mid n} p^{v_p(n)}$, where $v_p$ denotes the $p$-adic valuation, we have equivalently
+\[
+L(n, M) = \prod_{p \mid n} p^{v_p(n) + \lfloor \log_p M \rfloor}.
+\]
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+For every integer $n \ge 1$, the following statements hold:
+\begin{enumerate}
+\item \emph{(Closed form for A396574.)}
+\[
+\Athresh(n) = L(n) = n \prod_{p \mid n} p^{\lfloor \log_p (n-1) \rfloor}.
+\]
+\item \emph{(Closed form for A144872.)}
+\[
+\Aper(n) = \begin{cases}
+1, & \text{if } n = 2, \\[4pt]
+\displaystyle n \prod_{p \mid n} p^{\lfloor \log_p (n-1) \rfloor}, & \text{if } n \ne 2.
+\end{cases}
+\]
+\item \emph{(Resolution of R.~J.~Mathar's conjecture.)}
+\[
+\Athresh(n) = \Aper(n) \iff n \ne 2,
+\]
+with $\Aper(2) = 1$ and $\Athresh(2) = 2$.
+\end{enumerate}
+\end{theorem}
+
+The key structural mechanism behind Theorem~\ref{thm:main} is a clean separation between $n \in \{1,2\}$ and $n \ge 3$. For $n \ge 3$, shifting the summation index in~\eqref{eq:A144871} via $r = j - 1 \in \{0, \dots, n-2\}$ rewrites $\binom{j+k-1}{k} = \binom{k+r}{r}$. The range of nontrivial divisibility constraints is therefore $[1, n-2]$ for $\Aarray(n,k)$, whereas it is $[1, n-1]$ for $\Athresh(n)$. At $n = 2$, the interval $[1, n-2]$ is empty while $[1, n-1] = \{1\}$ is nonempty, creating the unique discrepancy $\Aper(2) = 1 \ne 2 = \Athresh(2)$. For every $n \ge 3$, however, no prime divisor $p$ of $n$ can divide $n-1$, so $n-1$ is never a positive power of $p$; hence $\lfloor \log_p(n-2) \rfloor = \lfloor \log_p(n-1) \rfloor$, collapsing $L(n,n-2)$ and $L(n,n-1)$ to the same modulus $L(n)$.
+
+\section{Boundary Cases and Logarithmic Invariance}
+
+We begin by recording the degenerate boundary cases $n = 1$ and $n = 2$.
+
+\begin{proposition}[Boundary cases $n=1,2$]\label{prop:boundary}
+We have $\Athresh(1) = \Aper(1) = L(1) = 1$, while $\Aper(2) = 1$ and $\Athresh(2) = L(2) = 2$.
+\end{proposition}
+
+\begin{proof}
+For $n = 1$, every integer is divisible by $1$, so $\Aarray(1,k) = 1$ for all $k \ge 1$, whence $\Aper(1) = 1$. Likewise, the condition in~\eqref{eq:A396574} is vacuous over $\{1, \dots, 0\} = \emptyset$, so $\Athresh(1) = 1 = L(1)$.
+
+For $n = 2$ and any $k \ge 1$, the index $j$ in~\eqref{eq:A144871} ranges over $\{0,1\}$: at $j = 0$ we have $\binom{k-1}{k} = 0$, which is even, whereas at $j = 1$ we have $\binom{k}{k} = 1$, which is odd. Hence $\Aarray(2,k) = 1$ identically for all $k \ge 1$, so its least positive period is $\Aper(2) = 1$. On the other hand,~\eqref{eq:A396574} requires $2 \mid \binom{k}{1} = k$, whose least positive solution is $\Athresh(2) = 2 = 2 \cdot 2^{\lfloor \log_2 1 \rfloor} = L(2)$.
+\end{proof}
+
+Next we establish the logarithmic invariance that bridges the intervals $[1,n-2]$ and $[1,n-1]$ for all $n \ge 3$.
+
+\begin{lemma}[Logarithmic invariance]\label{lem:log-inv}
+For every integer $n \ge 3$ and every prime divisor $p$ of $n$,
+\[
+\lfloor \log_p(n-2) \rfloor = \lfloor \log_p(n-1) \rfloor.
+\]
+Consequently, $L(n, n-2) = L(n, n-1) = L(n)$ for all $n \ge 3$.
+\end{lemma}
+
+\begin{proof}
+Since $n-2 \le n-1$, monotonicity of $x \mapsto \lfloor \log_p x \rfloor$ gives $\lfloor \log_p(n-2) \rfloor \le \lfloor \log_p(n-1) \rfloor$. Suppose for contradiction that the inequality is strict, and set $d = \lfloor \log_p(n-1) \rfloor$. Then $\lfloor \log_p(n-2) \rfloor + 1 \le d$, which implies
+\[
+n - 2 < p^{\lfloor \log_p(n-2) \rfloor + 1} \le p^d \le n - 1.
+\]
+Thus $p^d = n - 1$. Since $n \ge 3$, we have $n - 1 \ge 2$, forcing $d \ge 1$ and therefore $p \mid (n-1)$. Because $p \mid n$ by hypothesis, it follows that $p \mid (n - (n-1)) = 1$, contradicting the primality of $p$. The equality $L(n,n-2) = L(n,n-1)$ follows immediately from~\eqref{eq:L-aux}.
+\end{proof}
+
+\section{Unified \texorpdfstring{$p$}{p}-adic Valuation Characterization}
+
+We now characterize simultaneous divisibility of descending binomial coefficients $\binom{K}{m}$ and ascending binomial coefficients $\binom{k+r}{r}$ by $n$ in a unified way.
+
+\begin{lemma}[Factorial--binomial identities]\label{lem:fact-binom}
+For all integers $r \ge 1$ and $K, k \ge 0$,
+\begin{equation}\label{eq:paired-id}
+r!\binom{K}{r} = K \prod_{i=1}^{r-1} (K - i), \qquad
+r!\binom{k+r}{r} = (k+1) \prod_{i=1}^{r-1} \bigl((k+1) + i\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Both identities follow by straightforward induction on $r \ge 1$ using the recurrences $(r+1)\binom{K}{r+1} = (K-r)\binom{K}{r}$ and $(r+1)\binom{k+r+1}{r+1} = (k+r+1)\binom{k+r}{r}$.
+\end{proof}
+
+\begin{lemma}[Ultrametric valuation invariance]\label{lem:ultrametric}
+Let $p$ be a prime and let $c, K, i \ge 1$ be integers such that $p^c \mid K$ and $1 \le i < p^c$. Then $K - i > 0$ and
+\[
+v_p(K - i) = v_p(i) = v_p(K + i).
+\]
+\end{lemma}
+
+\begin{proof}
+Since $K \ge 1$ and $p^c \mid K$, we have $K \ge p^c > i$, so $K - i > 0$. Let $v = v_p(i)$. If $v \ge c$, then $p^c \mid i$, contradicting $1 \le i < p^c$; hence $v < c$, so $p^{v+1} \mid p^c \mid K$. It follows that $p^v \mid (K \pm i)$, whereas $p^{v+1} \nmid (K \pm i)$ (otherwise $p^{v+1} \mid K$ would force $p^{v+1} \mid i$, contradicting $v = v_p(i)$). Therefore $v_p(K \pm i) = v = v_p(i)$.
+\end{proof}
+
+\begin{lemma}[Valuation of binomial coefficients below a prime-power threshold]\label{lem:binom-val}
+Let $p$ be a prime and let $c, r \ge 1$ with $1 \le r \le p^c$.
+\begin{enumerate}
+\item If $K \ge 1$ satisfies $p^c \mid K$, then $\binom{K}{r} > 0$ and
+\[
+v_p\!\left(\binom{K}{r}\right) + v_p(r) = v_p(K).
+\]
+\item If $k \ge 0$ satisfies $p^c \mid (k+1)$, then $\binom{k+r}{r} > 0$ and
+\[
+v_p\!\left(\binom{k+r}{r}\right) + v_p(r) = v_p(k+1).
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), $p^c \mid K$ and $K \ge 1$ yield $K \ge p^c \ge r$, so $\binom{K}{r} > 0$. Moreover, every index $i \in \{1, \dots, r-1\}$ satisfies $1 \le i < p^c$, so Lemma~\ref{lem:ultrametric} gives $K - i > 0$ and $v_p(K-i) = v_p(i)$. Taking $v_p$ of the first identity in~\eqref{eq:paired-id} and noting $r! = r \cdot (r-1)!$ yields
+\[
+v_p\!\left(\binom{K}{r}\right) + v_p(r) + \sum_{i=1}^{r-1} v_p(i) = v_p(K) + \sum_{i=1}^{r-1} v_p(K-i) = v_p(K) + \sum_{i=1}^{r-1} v_p(i),
+\]
+and canceling $\sum_{i=1}^{r-1} v_p(i)$ gives the claim. The proof of~(2) is identical using the second identity in~\eqref{eq:paired-id} and $v_p((k+1)+i) = v_p(i)$ for $1 \le i < p^c$.
+\end{proof}
+
+\begin{theorem}[Simultaneous divisibility characterization]\label{thm:char}
+Let $n \ge 1$ and $M \ge 0$ be integers such that either $n = 1$ or $M \ge 1$.
+\begin{enumerate}
+\item For every integer $K \ge 1$,
+\[
+\left(\forall m \in \{1, \dots, M\},\; n \;\Big|\; \binom{K}{m}\right) \iff L(n, M) \mid K.
+\]
+\item For every integer $k \ge 0$,
+\[
+\left(\forall r \in \{1, \dots, M\},\; n \;\Big|\; \binom{k+r}{r}\right) \iff L(n, M) \mid (k+1).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+If $n = 1$, both sides of~(1) and~(2) hold trivially since $L(1,M) = 1$. Assume now that $n \ge 2$ and $M \ge 1$. By unique prime factorization, $L(n,M) \mid X$ holds if and only if $p^{v_p(n) + \lfloor \log_p M \rfloor} \mid X$ for every prime $p \mid n$, while $n \mid Y$ holds if and only if $p^{v_p(n)} \mid Y$ for every prime $p \mid n$. Fix an arbitrary prime $p \mid n$ and set $a = v_p(n) \ge 1$ and $d = \lfloor \log_p M \rfloor$.
+
+We prove~(1) first.
+
+\emph{($\Rightarrow$)} Assume $n \mid \binom{K}{m}$ for all $1 \le m \le M$. We prove by induction on $c \in \{0, 1, \dots, d\}$ that $p^{a+c} \mid K$. For $c = 0$, taking $m = 1 \le M$ gives $n \mid \binom{K}{1} = K$, hence $p^a \mid K$. For the inductive step, suppose $p^{a+c} \mid K$ with $c + 1 \le d$. Since $a \ge 1$, we have $p^{c+1} \mid p^{a+c} \mid K$. Furthermore, $1 \le p^{c+1} \le p^d \le M$, so Lemma~\ref{lem:binom-val}(1) with $r = p^{c+1}$ gives $\binom{K}{p^{c+1}} > 0$ and
+\[
+v_p(K) = v_p\!\left(\binom{K}{p^{c+1}}\right) + v_p(p^{c+1}) = v_p\!\left(\binom{K}{p^{c+1}}\right) + (c + 1).
+\]
+By hypothesis, $p^a \mid n \mid \binom{K}{p^{c+1}}$, so $v_p\!\left(\binom{K}{p^{c+1}}\right) \ge a$. Hence $v_p(K) \ge a + c + 1$, i.e., $p^{a+c+1} \mid K$. Setting $c = d$ yields $p^{a+d} \mid K$.
+
+\emph{($\Leftarrow$)} Assume $p^{a+d} \mid K$ for every prime $p \mid n$, and let $1 \le m \le M$. Since $a \ge 1$, we have $p^{d+1} \mid p^{a+d} \mid K$. By definition of $d = \lfloor \log_p M \rfloor$, we have $m \le M < p^{d+1}$, which also forces $v_p(m) \le d$ (otherwise $p^{d+1} \mid m$ would imply $p^{d+1} \le m$). Applying Lemma~\ref{lem:binom-val}(1) with $c = d + 1$ and $r = m$ gives
+\[
+v_p\!\left(\binom{K}{m}\right) = v_p(K) - v_p(m) \ge (a + d) - d = a,
+\]
+so $p^a \mid \binom{K}{m}$. As this holds for every prime $p \mid n$, we conclude $n \mid \binom{K}{m}$.
+
+The proof of~(2) is completely parallel, replacing $K$ by $k+1 \ge 1$, $\binom{K}{m}$ by $\binom{k+r}{r}$, and Lemma~\ref{lem:binom-val}(1) by Lemma~\ref{lem:binom-val}(2).
+\end{proof}
+
+\begin{corollary}[Closed form for OEIS A396574]\label{cor:A396574}
+For every integer $n \ge 1$,
+\[
+\Athresh(n) = L(n) = n \prod_{p \mid n} p^{\lfloor \log_p(n-1) \rfloor}.
+\]
+\end{corollary}
+
+\begin{proof}
+For $n = 1$, this is Proposition~\ref{prop:boundary}. For $n \ge 2$, taking $M = n - 1 \ge 1$ in Theorem~\ref{thm:char}(1) shows that the set of $k \ge 1$ satisfying $n \mid \binom{k}{m}$ for all $1 \le m \le n-1$ is precisely the set of positive multiples of $L(n)$. Since $L(n) \ge 1$, its least element is $L(n)$.
+\end{proof}
+
+\section{Periodicity of A144871 and Resolution of Mathar's Conjecture}
+
+We now establish that $L(n)$ is the exact fundamental row period of $\Aarray(n, \cdot)$ for every $n \ge 3$.
+
+\begin{lemma}[Upper bound on the fundamental period]\label{lem:upper}
+For every integer $n \ge 3$, $L(n)$ is a positive period of $k \mapsto \Aarray(n, k)$ on $k \ge 1$; in particular, $\Aper(n) \le L(n)$.
+\end{lemma}
+
+\begin{proof}
+Write $L = L(n) \ge n \ge 3$ and fix $k \ge 1$. It suffices to show that for every $j \in \{0, 1, \dots, n-1\}$,
+\begin{equation}\label{eq:indicator-per}
+n \;\Big|\; \binom{j + (k + L) - 1}{k + L} \iff n \;\Big|\; \binom{j + k - 1}{k}.
+\end{equation}
+For $j = 0$, both binomial coefficients equal $0$ (since $k + L - 1 < k + L$ and $k - 1 < k$), so~\eqref{eq:indicator-per} holds trivially.
+
+Now suppose $1 \le j \le n-1$, and put $r = j - 1 \in \{0, \dots, n-2\}$. By symmetry of binomial coefficients,
+\[
+\binom{j + k - 1}{k} = \binom{k + r}{r}, \qquad \binom{j + (k + L) - 1}{k + L} = \binom{k + L + r}{r}.
+\]
+By Vandermonde's convolution identity,
+\[
+\binom{L + (k + r)}{r} = \sum_{u=0}^{r} \binom{L}{u} \binom{k+r}{r-u} = \binom{k+r}{r} + \sum_{u=1}^{r} \binom{L}{u} \binom{k+r}{r-u}.
+\]
+By Lemma~\ref{lem:log-inv}, $L(n, n-2) = L(n) = L$. Since $n \ge 3$ implies $n - 2 \ge 1$, Theorem~\ref{thm:char}(1) with $M = n - 2$ and $K = L$ yields $n \mid \binom{L}{u}$ for every $1 \le u \le r \le n-2$. Therefore
+\[
+\binom{k + L + r}{r} \equiv \binom{k + r}{r} \pmod{n},
+\]
+which establishes~\eqref{eq:indicator-per} and hence $\Aarray(n, k+L) = \Aarray(n, k)$.
+\end{proof}
+
+\begin{lemma}[Characterization of the extremal row value]\label{lem:extremal}
+For every integer $n \ge 3$ and every $k \ge 1$, we have $\Aarray(n,k) \le n - 1$, with equality if and only if $L(n) \mid (k + 1)$.
+\end{lemma}
+
+\begin{proof}
+In the definition~\eqref{eq:A144871}, the index $j = 1$ yields $\binom{1+k-1}{k} = \binom{k}{k} = 1$, which is not divisible by $n \ge 3$. Thus $j = 1$ never belongs to the filtered set
+\[
+F = \left\{\, j \in \{0, 1, \dots, n-1\} : n \;\Big|\; \binom{j+k-1}{k} \,\right\} \subseteq \{0, 1, \dots, n-1\} \setminus \{1\}.
+\]
+Since the right-hand side has cardinality $n - 1$, we obtain $\Aarray(n,k) = |F| \le n - 1$, with equality if and only if $F = \{0, 1, \dots, n-1\} \setminus \{1\}$.
+
+Because $j = 0$ always lies in $F$ (as $\binom{k-1}{k} = 0$), equality holds if and only if $n \mid \binom{j+k-1}{k}$ for every $j \in \{2, \dots, n-1\}$. Substituting $r = j - 1 \in \{1, \dots, n-2\}$ and using $\binom{j+k-1}{k} = \binom{k+r}{r}$, this condition is equivalent to
+\[
+\forall r \in \{1, \dots, n-2\},\quad n \;\Big|\; \binom{k+r}{r}.
+\]
+By Theorem~\ref{thm:char}(2) with $M = n - 2 \ge 1$ and Lemma~\ref{lem:log-inv}, this holds if and only if $L(n,n-2) = L(n)$ divides $k + 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Part~(1) is Corollary~\ref{cor:A396574}. For Part~(2), the cases $n = 1$ and $n = 2$ are established in Proposition~\ref{prop:boundary}. Now assume $n \ge 3$, and set $L = L(n)$. By Lemma~\ref{lem:upper}, $L$ is a positive period of the $n$-th row, so $\Aper(n) \le L$.
+
+Conversely, let $P \ge 1$ be any positive period of $k \mapsto \Aarray(n,k)$ ($k \ge 1$). Since $L = n \prod_{p \mid n} p^{\lfloor \log_p(n-1) \rfloor} \ge n \ge 3$, the integer $k_0 = L - 1$ satisfies $k_0 \ge 2 \ge 1$. Moreover $L \mid (k_0 + 1)$, so Lemma~\ref{lem:extremal} gives $\Aarray(n, k_0) = n - 1$. By periodicity,
+\[
+\Aarray(n, k_0 + P) = \Aarray(n, k_0) = n - 1.
+\]
+Applying Lemma~\ref{lem:extremal} again at $k_0 + P \ge 1$ yields $L \mid (k_0 + P + 1) = L + P$, whence $L \mid P$. Because $P \ge 1$, this forces $P \ge L$. Taking the minimum over all positive periods $P$ gives $\Aper(n) \ge L$, and hence $\Aper(n) = L(n)$ for all $n \ge 3$.
+
+Finally, Part~(3) follows immediately by comparing Parts~(1) and~(2): for $n \ne 2$ both sequences equal $L(n)$, whereas at $n = 2$ we have $\Aper(2) = 1 \ne 2 = \Athresh(2)$.
+\end{proof}
+
+\begin{remark}[Structure of the row period]\label{rem:div}
+The proof of Theorem~\ref{thm:main} actually shows a slightly stronger statement for $n \ge 3$: every positive period $P$ of $k \mapsto \Aarray(n,k)$ is a multiple of $L(n)$. Furthermore, the formula $L(n) = n \prod_{p \mid n} p^{\lfloor \log_p(n-1) \rfloor}$ immediately recovers several special cases:
+\begin{itemize}
+\item For any odd prime $p$, $\lfloor \log_p(p-1) \rfloor = 0$, so $\Aper(p) = \Athresh(p) = p$.
+\item For any prime power $n = p^a$ with $a \ge 2$, $\lfloor \log_p(p^a - 1) \rfloor = a - 1$, so $\Aper(p^a) = \Athresh(p^a) = p^{2a - 1}$.
+\end{itemize}
+\end{remark}
+
+\section{Initial Values and Formal Verification in Lean~4}
+
+Table~\ref{tab:initial-terms} lists the values of $\Athresh(n)$, $\Aper(n)$, and $L(n)$ for $1 \le n \le 12$, illustrating the unique discrepancy at $n = 2$.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of $\Athresh(n)$, $\Aper(n)$, and $L(n)$ for $1 \le n \le 12$.}
+\label{tab:initial-terms}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}rrrrrrrrrrrrr@{}}
+\toprule
+$n$ & 1 & \textbf{2} & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 \\
+\midrule
+$\Athresh(n)$ & 1 & \textbf{2} & 3 & 8 & 5 & 72 & 7 & 32 & 27 & 400 & 11 & 864 \\
+$\Aper(n)$    & 1 & \textbf{1} & 3 & 8 & 5 & 72 & 7 & 32 & 27 & 400 & 11 & 864 \\
+$L(n)$        & 1 & \textbf{2} & 3 & 8 & 5 & 72 & 7 & 32 & 27 & 400 & 11 & 864 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All definitions, lemmas, theorems, and OEIS sanity checks in this paper have been completely formalized and machine-checked in Lean~4~\cite{Lean4} (\texttt{leanprover/lean4:v4.33.1}) using \texttt{Mathlib} (\texttt{v4.33.1}). The formalization is publicly available at
+\[
+\text{\url{https://github.com/linzongkai78-blip/oeis-a396574-a144872-proof}}
+\]
+in the module \texttt{ShadowBinomialPeriods/Basic.lean}. Table~\ref{tab:lean-map} summarizes the correspondence between the mathematical results of this paper and their formalized Lean~4 declarations.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between paper statements and Lean~4 declarations (\texttt{Basic.lean}).}
+\label{tab:lean-map}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lp{0.68\textwidth}@{}}
+\toprule
+Paper Result & Lean~4 Declaration (\texttt{ShadowBinomialPeriods.*}) \\
+\midrule
+Proposition~\ref{prop:boundary} & \texttt{A144872\_one}, \texttt{A144872\_two} \\
+Lemma~\ref{lem:log-inv} & \texttt{log\_pred\_two\_eq\_log\_pred\_one}, \texttt{closedFormAux\_pred\_two\_eq} \\
+Lemma~\ref{lem:fact-binom} & \texttt{choose\_mul\_fact\_eq\_subProd}, \texttt{add\_choose\_mul\_fact\_eq\_addProd} \\
+Lemma~\ref{lem:ultrametric} & \texttt{padicValNat\_sub\_eq\_of\_dvd}, \texttt{padicValNat\_add\_eq\_of\_dvd} \\
+Lemma~\ref{lem:binom-val} & \texttt{padicValNat\_choose\_of\_dvd}, \texttt{padicValNat\_add\_choose\_of\_dvd} \\
+Theorem~\ref{thm:char} & \texttt{forall\_dvd\_choose\_iff\_closedFormAux\_dvd},\newline \texttt{forall\_dvd\_add\_choose\_iff\_closedFormAux\_dvd} \\
+Corollary~\ref{cor:A396574} & \texttt{A396574\_eq\_closedForm} \\
+Lemma~\ref{lem:upper} & \texttt{closedForm\_isRowPeriod} \\
+Lemma~\ref{lem:extremal} & \texttt{A144871\_eq\_pred\_iff} \\
+Theorem~\ref{thm:main} & \texttt{A144872\_formula}, \texttt{A144872\_eq\_ite\_A396574},\newline \texttt{mathar\_conjecture\_A396574\_A144872} \\
+OEIS Data Checks & \texttt{A144871\_table\_check}, \texttt{oeis\_initial\_terms\_check} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Axiom audit.} Running \texttt{\#print axioms} on all main theorems and sanity-check theorems confirms that every proof depends solely on Lean~4's three standard foundational axioms:
+\begin{verbatim}
+[propext, Classical.choice, Quot.sound]
+\end{verbatim}
+In particular, there are zero occurrences of \texttt{sorryAx}, zero custom axioms, and zero reliance on \texttt{Lean.ofReduceBool} or \texttt{Lean.trustCompiler} (\texttt{native\_decide} is never used). The repository can be independently verified via \texttt{lake exe cache get \&\& lake build}.
+
+\begin{thebibliography}{9}
+
+\bibitem{HH1999}
+L.~Halbeisen and N.~Hungerb\"uhler,
+\emph{Number theoretic aspects of a combinatorial function},
+Notes on Number Theory and Discrete Mathematics \textbf{5} (1999), no.~4, 138--150.
+
+\bibitem{OEIS-A144871}
+A.~P.~Heinz,
+\emph{Entry A144871 in The On-Line Encyclopedia of Integer Sequences},
+published electronically at \url{https://oeis.org/A144871}, 2009.
+
+\bibitem{OEIS-A144872}
+A.~P.~Heinz,
+\emph{Entry A144872 in The On-Line Encyclopedia of Integer Sequences},
+published electronically at \url{https://oeis.org/A144872}, 2008.
+
+\bibitem{OEIS-A396574}
+Y.~Xie (with conjecture by R.~J.~Mathar, Jul~21, 2026),
+\emph{Entry A396574 in The On-Line Encyclopedia of Integer Sequences},
+published electronically at \url{https://oeis.org/A396574}, 2026.
+
+\bibitem{Lean4}
+L.~de Moura and S.~Ullrich,
+\emph{The Lean 4 theorem prover and programming language},
+in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699}, Springer, 2021, pp.~625--635.
+
+\end{thebibliography}
+
+\end{document}
